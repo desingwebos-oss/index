@@ -5,7 +5,7 @@
  * ============================================================================ */
 
 window.NEXUS_CONFIG = Object.freeze({
-  SUPABASE_URL: "https://TU-PROYECTO.supabase.co",
-  SUPABASE_ANON_KEY: "TU_SUPABASE_ANON_KEY_PUBLICA",
+  SUPABASE_URL: "https://rmguwhwsvpyteyzvpmlh.supabase.co/rest/v1/",
+  SUPABASE_ANON_KEY: "sb_publishable_ZqsNbuq7o7Q7OgGK_8ixBQ_2WSw7T-C",
   API_BASE_URL: "http://127.0.0.1:8000"
 });
