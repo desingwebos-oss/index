@@ -1,10 +1,10 @@
 /* ============================================================================
- * NexusERP SAT - Service Worker (PWA)
- * REGLA ESTRICTA: Solo cachea activos estáticos del shell.
- * NUNCA cachea respuestas de API (/api/*), Supabase Auth ni datos de negocio.
+ * NexusERP SAT - Service Worker (PWA) v2
+ * REGLA ESTRICTA: Solo cachea activos estáticos del shell (Network-First).
+ * NUNCA intercepta ni cachea APIs (/api/*), Supabase Auth ni datos de negocio.
  * ============================================================================ */
 
-const STATIC_CACHE = "nexuserp-static-v1";
+const STATIC_CACHE = "nexuserp-static-v2";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -44,25 +44,29 @@ self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
-  // Prohibición absoluta de cachear APIs, tokens o datos de negocio
+  // Dejar pasar directo al navegador cualquier petición de API, Supabase o no-GET
   const isApiOrAuth =
     request.method !== "GET" ||
+    url.origin !== self.location.origin ||
     url.pathname.startsWith("/api") ||
     url.hostname.includes("supabase.co") ||
+    url.hostname.includes("onrender.com") ||
     request.headers.has("Authorization");
 
   if (isApiOrAuth) {
-    event.respondWith(fetch(request, { cache: "no-store" }));
     return;
   }
 
-  // Solo para activos estáticos propios del mismo origen
-  if (url.origin === self.location.origin) {
-    event.respondWith(
-      caches.match(request).then((cached) => {
-        if (cached) return cached;
-        return fetch(request);
+  // Activos estáticos propios: Network-First para reflejar cambios al instante
+  event.respondWith(
+    fetch(request)
+      .then((networkRes) => {
+        if (networkRes && networkRes.ok) {
+          const copy = networkRes.clone();
+          caches.open(STATIC_CACHE).then((cache) => cache.put(request, copy));
+        }
+        return networkRes;
       })
-    );
-  }
+      .catch(() => caches.match(request))
+  );
 });
