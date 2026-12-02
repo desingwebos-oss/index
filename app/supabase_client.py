@@ -18,13 +18,21 @@ class SupabaseClient:
 
     def _headers(self, bearer_token: Optional[str] = None, use_service_role: bool = False) -> Dict[str, str]:
         api_key = self.service_key if use_service_role else self.anon_key
-        auth_token = self.service_key if use_service_role else (bearer_token or self.anon_key)
-        return {
+        headers = {
             "apikey": api_key,
-            "Authorization": f"Bearer {auth_token}",
             "Content-Type": "application/json",
             "Accept": "application/json",
         }
+        # Las llaves modernas (sb_publishable_ / sb_secret_) van solo en "apikey";
+        # "Authorization: Bearer" debe llevar únicamente un JWT válido (usuario o legacy key).
+        if use_service_role:
+            if not self.service_key.startswith("sb_secret_"):
+                headers["Authorization"] = f"Bearer {self.service_key}"
+        elif bearer_token:
+            headers["Authorization"] = f"Bearer {bearer_token}"
+        elif not self.anon_key.startswith("sb_publishable_"):
+            headers["Authorization"] = f"Bearer {self.anon_key}"
+        return headers
 
     async def select(
         self,
