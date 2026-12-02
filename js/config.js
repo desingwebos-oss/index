@@ -5,7 +5,7 @@
  * ============================================================================ */
 
 window.NEXUS_CONFIG = Object.freeze({
-  SUPABASE_URL: "https://rmguwhwsvpytoyzvpmlh.supabase.co",
-  SUPABASE_ANON_KEY: "PEGA_AQUI_TU_LLAVE_COMPLETA_sb_publishable",
+  SUPABASE_URL: "https://rmguwhwsvpyteyzvpmlh.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_ZqsNbuq7o7Q7OgGK_8ixBQ_2WSw7T-C",
   API_BASE_URL: "https://index-51fi.onrender.com"
 });
